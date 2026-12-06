@@ -70,7 +70,6 @@ Aplikacija se pokreće odabirom opcije Run > Start Debugging ili pritiskom tipke
 
 Nakon završetka izgradnje projekta na emulatoru će se prikazati početna Flutter aplikacija.
 
-
 ## 5. Izrada korisničkog sučelja
 
 Unutar datoteke `lib/main.dart` izrađeno je jednostavno korisničko sučelje za upravljanje pozadinskim servisom.
@@ -82,6 +81,100 @@ Gumbi su za sada onemogućeni jer pozadinski servis još nije implementiran.
 [Programski kod aplikacije](lib/main.dart)
 
 
+## 6. Konfiguracija pozadinskog servisa
+
+Za implementaciju pozadinskog servisa koristi se paket `flutter_background_service` koji je potrebno dodati u datoteku `pubspec.yaml`.
+
+### 6.1. Konfiguracija servisa
+
+Unutar mape `lib` kreirana je datoteka `background_service.dart`.
+
+```dart
+import 'package:flutter_background_service/flutter_background_service.dart';
+
+Future<void> initializeService() async {
+  final service = FlutterBackgroundService();
+
+  await service.configure(
+    androidConfiguration: AndroidConfiguration(
+      onStart: onStart,
+      autoStart: false,
+      autoStartOnBoot: false,
+      isForegroundMode: true,
+      foregroundServiceTypes: [
+        AndroidForegroundType.specialUse,
+      ],
+      initialNotificationTitle: 'Pozadinski servis',
+      initialNotificationContent: 'Servis je aktivan',
+    ),
+    iosConfiguration: IosConfiguration(
+      autoStart: false,
+    ),
+  );
+}
+
+@pragma('vm:entry-point')
+void onStart(ServiceInstance service) {
+  service.on('stopService').listen((event) {
+    service.stopSelf();
+  });
+}
+```
+
+Funkcija `initializeService()` konfigurira servis, dok se `onStart()` izvršava prilikom njegovog pokretanja. Automatsko pokretanje je isključeno jer korisnik sam upravlja servisom.
+
+### 6.2. Android konfiguracija
+
+U datoteku `android/app/src/main/AndroidManifest.xml` potrebno je dodati dopuštenja:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+Unutar oznake `manifest` potrebno je dodati:
+
+```xml
+xmlns:tools="http://schemas.android.com/tools"
+```
+
+Unutar oznake `application` potrebno je definirati servis:
+
+```xml
+<service
+    android:name="id.flutter.flutter_background_service.BackgroundService"
+    android:foregroundServiceType="specialUse"
+    android:exported="false"
+    tools:replace="android:exported">
+    <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Educational background service demonstration" />
+</service>
+```
+
+Za demonstracijski primjer koristi se vrsta servisa `specialUse`. Svojstvo `tools:replace` dodano je zbog konflikta sa zadanom konfiguracijom paketa.
+
+### 6.3. Inicijalizacija servisa
+
+U datoteci `main.dart` potrebno je dodati import:
+
+```dart
+import 'background_service.dart';
+```
+
+Zatim je potrebno izmijeniti funkciju `main`:
+
+```dart
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeService();
+  runApp(const MyApp());
+}
+```
+
+Servis se na ovaj način konfigurira prije prikazivanja korisničkog sučelja. Nakon izmjena potrebno je ponovno pokrenuti aplikaciju.
+
 
 ## Literatura
 
@@ -90,3 +183,6 @@ Gumbi su za sada onemogućeni jer pozadinski servis još nije implementiran.
 - [Službena Android dokumentacija](https://developer.android.com/)
 - [Dart dokumentacija](https://dart.dev/)
 - [flutter_background_service](https://pub.dev/packages/flutter_background_service)
+- [Android - Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
+- [Android - Notification permissions](https://developer.android.com/develop/ui/views/notifications/notification-permission)
+
