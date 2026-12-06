@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 
+import 'dart:async';
+
 import 'background_service.dart';
 
 Future<void> main() async {
@@ -33,11 +35,34 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final service = FlutterBackgroundService();
   bool isRunning = false;
+  int counter = 0;
+  String lastExecution = '—';
+  StreamSubscription? updateSubscription;
 
+  @override
   @override
   void initState() {
     super.initState();
     checkStatus();
+
+    if (widget.statusChecker == null) {
+      updateSubscription = service.on('update').listen((event) {
+        if (event == null || !mounted) return;
+
+        final time = DateTime.parse(event['lastExecution']);
+
+        setState(() {
+          counter = event['counter'];
+          lastExecution = time.toString().substring(11, 19);
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    updateSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> startService() async {
@@ -80,8 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 15),
-            const Text('Broj izvršavanja: 0'),
-            const Text('Posljednje izvršavanje: —'),
+            Text('Broj izvršavanja: $counter'),
+            Text('Posljednje izvršavanje: $lastExecution'),
             const SizedBox(height: 25),
             ElevatedButton(
               onPressed: isRunning ? null : startService,
