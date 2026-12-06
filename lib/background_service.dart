@@ -26,6 +26,13 @@ void onStart(ServiceInstance service) {
   final timer = Timer.periodic(const Duration(seconds: 5), (timer) {
     counter++;
 
+    if (service is AndroidServiceInstance) {
+      service.setForegroundNotificationInfo(
+        title: 'Pozadinski servis',
+        content: 'Broj izvršavanja: $counter',
+      );
+    }
+
     service.invoke('update', {
       'counter': counter,
       'lastExecution': DateTime.now().toIso8601String(),

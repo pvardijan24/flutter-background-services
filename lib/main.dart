@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'dart:async';
 
@@ -65,7 +66,31 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  Future<bool> requestNotificationPermission() async {
+    final notifications = FlutterLocalNotificationsPlugin();
+
+    final android = notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    return await android?.requestNotificationsPermission() ?? false;
+  }
+
   Future<void> startService() async {
+    final permissionGranted = await requestNotificationPermission();
+
+    if (!mounted) return;
+
+    if (!permissionGranted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Potrebno je dopustiti prikaz obavijesti.'),
+        ),
+      );
+      return;
+    }
+
     await service.startService();
     await checkStatus();
   }
