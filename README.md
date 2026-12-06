@@ -89,3 +89,4 @@ Gumbi su za sada onemogućeni jer pozadinski servis još nije implementiran.
 - [Instalacija Fluttera](https://docs.flutter.dev/get-started/install)
 - [Službena Android dokumentacija](https://developer.android.com/)
 - [Dart dokumentacija](https://dart.dev/)
+- [flutter_background_service](https://pub.dev/packages/flutter_background_service)
