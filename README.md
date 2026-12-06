@@ -71,6 +71,18 @@ Aplikacija se pokreće odabirom opcije Run > Start Debugging ili pritiskom tipke
 Nakon završetka izgradnje projekta na emulatoru će se prikazati početna Flutter aplikacija.
 
 
+## 5. Izrada korisničkog sučelja
+
+Unutar datoteke `lib/main.dart` izrađeno je jednostavno korisničko sučelje za upravljanje pozadinskim servisom.
+
+Na zaslonu se prikazuje status servisa, broj izvršavanja i vrijeme posljednjeg izvršavanja. Dodana su tri gumba za pokretanje, provjeru statusa i zaustavljanje servisa.
+
+Gumbi su za sada onemogućeni jer pozadinski servis još nije implementiran.
+
+[Programski kod aplikacije](lib/main.dart)
+
+
+
 ## Literatura
 
 - [Službena Flutter dokumentacija](https://docs.flutter.dev/)
