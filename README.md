@@ -237,6 +237,65 @@ U datoteci `main.dart` dodano je primanje podataka pomoću metode `service.on('u
 
 Prilikom zaustavljanja servisa potrebno je zaustaviti i brojač pomoću metode `timer.cancel()`.
 
+## 9. Sistemske notifikacije i korisnička dopuštenja
+
+Za traženje dopuštenja za prikaz notifikacija dodan je paket `flutter_local_notifications`.
+
+### 9.1. Gradle konfiguracija
+
+U datoteci `android/app/build.gradle.kts` potrebno je postaviti:
+
+```kotlin
+compileSdk = 37
+```
+
+Unutar bloka `compileOptions` potrebno je dodati:
+
+```kotlin
+isCoreLibraryDesugaringEnabled = true
+```
+
+Također je potrebno dodati ovisnost:
+
+```kotlin
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+```
+
+### 9.2. Korisničko dopuštenje
+
+U datoteci `main.dart` dodana je funkcija za traženje dopuštenja:
+
+```dart
+Future<bool> requestNotificationPermission() async {
+  final notifications = FlutterLocalNotificationsPlugin();
+
+  final android = notifications
+      .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+
+  return await android?.requestNotificationsPermission() ?? false;
+}
+```
+
+U ovoj aplikaciji servis se pokreće samo ako korisnik dopusti prikaz notifikacija.
+
+### 9.3. Ažuriranje notifikacije
+
+Unutar brojača u datoteci `background_service.dart` dodan je sljedeći kod:
+
+```dart
+if (service is AndroidServiceInstance) {
+  service.setForegroundNotificationInfo(
+    title: 'Pozadinski servis',
+    content: 'Broj izvršavanja: $counter',
+  );
+}
+```
+
+Notifikacija se ažurira svakih pet sekundi i prikazuje trenutni broj izvršavanja.
+
 ## Literatura
 
 - [Službena Flutter dokumentacija](https://docs.flutter.dev/)
@@ -246,4 +305,6 @@ Prilikom zaustavljanja servisa potrebno je zaustaviti i brojač pomoću metode `
 - [flutter_background_service](https://pub.dev/packages/flutter_background_service)
 - [Android - Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
 - [Android - Notification permissions](https://developer.android.com/develop/ui/views/notifications/notification-permission)
+- [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications)
+- [Android - Java API desugaring](https://developer.android.com/studio/write/java8-support)
 
