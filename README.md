@@ -296,6 +296,45 @@ if (service is AndroidServiceInstance) {
 
 Notifikacija se ažurira svakih pet sekundi i prikazuje trenutni broj izvršavanja.
 
+
+## 10. Konfiguracija Firebasea
+
+Za primanje push notifikacija koristi se Firebase Cloud Messaging (FCM).
+
+### 10.1. Kreiranje Firebase projekta
+
+U Firebase Console potrebno je kreirati novi projekt.
+
+U Flutter projekt potrebno je dodati pakete:
+
+- `firebase_core`
+- `firebase_messaging`
+
+### 10.2. Povezivanje aplikacije
+
+Za povezivanje aplikacije potrebno je instalirati Firebase CLI i FlutterFire CLI.
+
+Prilikom konfiguracije odabire se kreirani Firebase projekt i Android platforma.
+
+Nakon uspješne konfiguracije automatski se generira datoteka `lib/firebase_options.dart`.
+
+### 10.3. Inicijalizacija Firebasea
+
+U datoteku `main.dart` potrebno je dodati importe:
+
+```dart
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+```
+
+Unutar funkcije `main()` potrebno je inicijalizirati Firebase prije pokretanja aplikacije:
+
+```dart
+await Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+);
+```
+
 ## Literatura
 
 - [Službena Flutter dokumentacija](https://docs.flutter.dev/)
@@ -306,5 +345,10 @@ Notifikacija se ažurira svakih pet sekundi i prikazuje trenutni broj izvršavan
 - [Android - Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types)
 - [Android - Notification permissions](https://developer.android.com/develop/ui/views/notifications/notification-permission)
 - [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications)
-- [Android - Java API desugaring](https://developer.android.com/studio/write/java8-support)
+- [Android - Java API desugaring](https://developer.android.com/studio/write/java8-support) 
+- [Firebase - Add Firebase to your Flutter app](https://firebase.google.com/docs/flutter/setup)
+- [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging)
+- [firebase_core](https://pub.dev/packages/firebase_core)
+- [firebase_messaging](https://pub.dev/packages/firebase_messaging)
+
 
