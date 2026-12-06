@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 
 import 'background_service.dart';
 
@@ -20,8 +21,45 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+class HomeScreen extends StatefulWidget {
+  final Future<bool> Function()? statusChecker;
+
+  const HomeScreen({super.key, this.statusChecker});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final service = FlutterBackgroundService();
+  bool isRunning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    checkStatus();
+  }
+
+  Future<void> startService() async {
+    await service.startService();
+    await checkStatus();
+  }
+
+  Future<void> checkStatus() async {
+    final status = await (widget.statusChecker?.call() ?? service.isRunning());
+
+    if (!mounted) return;
+
+    setState(() {
+      isRunning = status;
+    });
+  }
+
+  Future<void> stopService() async {
+    service.invoke('stopService');
+    await Future.delayed(const Duration(seconds: 1));
+    await checkStatus();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,24 +73,26 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
-              'Status: Servis nije aktivan',
-              style: TextStyle(fontSize: 18),
+            Text(
+              isRunning
+                  ? 'Status: Servis je aktivan'
+                  : 'Status: Servis nije aktivan',
+              style: const TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 15),
             const Text('Broj izvršavanja: 0'),
             const Text('Posljednje izvršavanje: —'),
             const SizedBox(height: 25),
             ElevatedButton(
-              onPressed: null,
+              onPressed: isRunning ? null : startService,
               child: const Text('Pokreni servis'),
             ),
             ElevatedButton(
-              onPressed: null,
+              onPressed: checkStatus,
               child: const Text('Provjeri status'),
             ),
             ElevatedButton(
-              onPressed: null,
+              onPressed: isRunning ? stopService : null,
               child: const Text('Zaustavi servis'),
             ),
           ],

@@ -4,7 +4,11 @@ import 'package:background_service_demo/main.dart';
 
 void main() {
   testWidgets('Prikaz korisničkog sučelja', (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      MaterialApp(home: HomeScreen(statusChecker: () async => false)),
+    );
+
+    await tester.pumpAndSettle();
 
     expect(find.text('Pozadinski servisi'), findsOneWidget);
     expect(find.text('Status: Servis nije aktivan'), findsOneWidget);
