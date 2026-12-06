@@ -210,6 +210,33 @@ Funkcije su povezane s odgovarajućim gumbima pomoću svojstva `onPressed`.
 
 Status servisa provjerava se i prilikom otvaranja zaslona pomoću metode `initState()`.
 
+
+## 8. Implementacija pozadinskog brojača
+
+U datoteci `background_service.dart` unutar funkcije `onStart()` dodan je brojač koji se povećava svakih pet sekundi.
+
+```dart
+int counter = 0;
+
+final timer = Timer.periodic(
+  const Duration(seconds: 5),
+  (timer) {
+    counter++;
+
+    service.invoke('update', {
+      'counter': counter,
+      'lastExecution': DateTime.now().toIso8601String(),
+    });
+  },
+);
+```
+
+Metoda `Timer.periodic()` omogućuje periodičko izvršavanje zadatka, dok `service.invoke()` šalje podatke korisničkom sučelju.
+
+U datoteci `main.dart` dodano je primanje podataka pomoću metode `service.on('update').listen()`. Primljeni podaci prikazuju se na zaslonu pomoću metode `setState()`.
+
+Prilikom zaustavljanja servisa potrebno je zaustaviti i brojač pomoću metode `timer.cancel()`.
+
 ## Literatura
 
 - [Službena Flutter dokumentacija](https://docs.flutter.dev/)
