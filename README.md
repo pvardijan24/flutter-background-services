@@ -175,6 +175,40 @@ Future<void> main() async {
 
 Servis se na ovaj način konfigurira prije prikazivanja korisničkog sučelja. Nakon izmjena potrebno je ponovno pokrenuti aplikaciju.
 
+## 7. Upravljanje pozadinskim servisom
+
+Za dinamičko ažuriranje statusa servisa klasa `HomeScreen` promijenjena je iz `StatelessWidget` u `StatefulWidget`.
+
+Dodane su tri funkcije za upravljanje servisom:
+
+```dart
+Future<void> startService() async {
+  await service.startService();
+  await checkStatus();
+}
+
+Future<void> checkStatus() async {
+  final status = await (
+    widget.statusChecker?.call() ?? service.isRunning()
+  );
+
+  if (!mounted) return;
+
+  setState(() {
+    isRunning = status;
+  });
+}
+
+Future<void> stopService() async {
+  service.invoke('stopService');
+  await Future.delayed(const Duration(seconds: 1));
+  await checkStatus();
+}
+```
+
+Funkcije su povezane s odgovarajućim gumbima pomoću svojstva `onPressed`.
+
+Status servisa provjerava se i prilikom otvaranja zaslona pomoću metode `initState()`.
 
 ## Literatura
 
