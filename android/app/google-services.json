@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "992518795335",
+    "project_id": "background-service-demo-24ea4",
+    "storage_bucket": "background-service-demo-24ea4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:992518795335:android:2da2c099ad55d7151d0162",
+        "android_client_info": {
+          "package_name": "com.example.background_service_demo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAS20Lm5Dh3OXJV4Tk5-24QTuVkuoux1Sw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
