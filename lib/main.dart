@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+import 'firebase_service.dart';
 
 import 'firebase_options.dart';
 
@@ -12,6 +15,7 @@ import 'background_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await initializeFirebaseMessaging();
   await initializeService();
   runApp(const MyApp());
 }
@@ -43,14 +47,17 @@ class _HomeScreenState extends State<HomeScreen> {
   int counter = 0;
   String lastExecution = '—';
   StreamSubscription? updateSubscription;
+  StreamSubscription<String>? registrationSubscription;
+  String lastMessage = '—';
 
-  @override
   @override
   void initState() {
     super.initState();
     checkStatus();
 
     if (widget.statusChecker == null) {
+      checkLastMessage();
+      registerMessaging();
       updateSubscription = service.on('update').listen((event) {
         if (event == null || !mounted) return;
 
@@ -67,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     updateSubscription?.cancel();
+    registrationSubscription?.cancel();
     super.dispose();
   }
 
@@ -79,6 +87,26 @@ class _HomeScreenState extends State<HomeScreen> {
         >();
 
     return await android?.requestNotificationsPermission() ?? false;
+  }
+
+  Future<void> checkLastMessage() async {
+    final message = await getLastMessage();
+
+    if (!mounted) return;
+
+    setState(() {
+      lastMessage = message;
+    });
+  }
+
+  Future<void> registerMessaging() async {
+    final messaging = FirebaseMessaging.instance;
+
+    registrationSubscription = messaging.onRegistered.listen((installationId) {
+      debugPrint('Firebase Installation ID: $installationId');
+    });
+
+    await messaging.register();
   }
 
   Future<void> startService() async {
@@ -148,6 +176,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ElevatedButton(
               onPressed: isRunning ? stopService : null,
               child: const Text('Zaustavi servis'),
+            ),
+            const SizedBox(height: 30),
+            const Text(
+              'Firebase push notifikacije',
+              style: TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            Text('Posljednja poruka: $lastMessage'),
+            ElevatedButton(
+              onPressed: checkLastMessage,
+              child: const Text('Provjeri poruke'),
             ),
           ],
         ),

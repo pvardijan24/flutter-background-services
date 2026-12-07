@@ -16,6 +16,8 @@ void main() {
     expect(find.text('Pokreni servis'), findsOneWidget);
     expect(find.text('Provjeri status'), findsOneWidget);
     expect(find.text('Zaustavi servis'), findsOneWidget);
-    expect(find.byType(ElevatedButton), findsNWidgets(3));
+    expect(find.text('Posljednja poruka: —'), findsOneWidget);
+    expect(find.text('Provjeri poruke'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsNWidgets(4));
   });
 }
