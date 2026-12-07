@@ -237,6 +237,12 @@ U datoteci `main.dart` dodano je primanje podataka pomoću metode `service.on('u
 
 Prilikom zaustavljanja servisa potrebno je zaustaviti i brojač pomoću metode `timer.cancel()`.
 
+Nakon pokretanja servisa u aplikaciji se prikazuje broj izvršavanja pozadinskog zadatka i vrijeme posljednjeg izvršavanja.
+
+<img src="screenshots/active-service.png" width="300">
+
+*Slika 1. Prikaz aplikacije tijekom rada pozadinskog servisa*
+
 ## 9. Sistemske notifikacije i korisnička dopuštenja
 
 Za traženje dopuštenja za prikaz notifikacija dodan je paket `flutter_local_notifications`.
@@ -296,6 +302,11 @@ if (service is AndroidServiceInstance) {
 
 Notifikacija se ažurira svakih pet sekundi i prikazuje trenutni broj izvršavanja.
 
+Nakon izlaska iz aplikacije korisnik može pratiti rad pozadinskog servisa putem sistemske obavijesti. Sadržaj obavijesti ažurira se tijekom izvršavanja pozadinskog zadatka.
+
+<img src="screenshots/service-notification.png" width="300">
+
+*Slika 2. Sistemska obavijest aktivnog pozadinskog servisa*
 
 ## 10. Konfiguracija Firebasea
 
@@ -388,6 +399,12 @@ Pritiskom na gumb dohvaćaju se lokalno spremljeni podaci i prikazuju na zaslonu
 
 ### 11.5. Slanje testne push notifikacije
 
+U Firebase Consoleu potrebno je unijeti naslov i sadržaj notifikacije te odabrati opciju Send test message.
+
+<img src="screenshots/firebase-console.png" width="800">
+
+*Slika 3. Kreiranje testne Firebase notifikacije*
+
 Postupak slanja testne notifikacije:
 
 1. Otvoriti **Firebase Console** i odabrati kreirani projekt.
@@ -402,6 +419,12 @@ Postupak slanja testne notifikacije:
 Nakon slanja poruke na uređaju se prikazuje sistemska obavijest. Otvaranjem aplikacije i pritiskom na gumb **Provjeri poruke** moguće je provjeriti spremljeno vrijeme primitka poruke.
 
 Na ovaj način demonstrira se primanje Firebase push notifikacija i obrada poruka u pozadini. Dostava i pozadinska obrada ovise o stanju aplikacije, vrsti poruke i ograničenjima operacijskog sustava.
+
+Nakon slanja testne poruke na Android emulatoru prikazuje se primljena Firebase push notifikacija. Na slici je vidljiva i sistemska obavijest aktivnog pozadinskog servisa.
+
+<img src="screenshots/firebase-notification.png" width="300">
+
+*Slika 4. Primljena Firebase push notifikacija i obavijest pozadinskog servisa*
 
 ## Literatura
 
