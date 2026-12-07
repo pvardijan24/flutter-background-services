@@ -335,6 +335,74 @@ await Firebase.initializeApp(
 );
 ```
 
+## 11. Implementacija Firebase push notifikacija i obrade poruka u pozadini
+
+Nakon povezivanja aplikacije s Firebaseom potrebno je implementirati primanje push notifikacija i obradu primljenih poruka.
+
+### 11.1. Dodavanje potrebnog paketa
+
+U datoteku `pubspec.yaml` dodaje se paket `shared_preferences`, koji omogućuje lokalno spremanje podataka. U ovom projektu koristi se za spremanje vremena primitka posljednje Firebase poruke.
+
+### 11.2. Obrada Firebase poruka
+
+Unutar mape `lib` kreira se datoteka `firebase_service.dart` u kojoj se implementiraju sljedeće funkcije:
+
+- **`saveMessage()`** – sprema datum i vrijeme primitka poruke.
+- **`firebaseBackgroundHandler()`** – obrađuje poruke primljene u pozadini.
+- **`initializeFirebaseMessaging()`** – konfigurira obradu Firebase poruka.
+- **`getLastMessage()`** – dohvaća spremljeno vrijeme posljednje poruke.
+
+Za spremanje podataka koristi se `SharedPreferencesAsync`, koji omogućuje dohvaćanje aktualnih podataka spremljenih iz pozadinskog procesa.
+
+### 11.3. Registracija uređaja
+
+U datoteku `AndroidManifest.xml`, unutar elementa `application`, dodaje se sljedeća konfiguracija:
+
+```xml
+<meta-data
+    android:name="firebase_messaging_installation_id_enabled"
+    android:value="true" />
+```
+
+U datoteci `main.dart` implementira se funkcija `registerMessaging()`:
+
+```dart
+Future<void> registerMessaging() async {
+  final messaging = FirebaseMessaging.instance;
+
+  registrationSubscription = messaging.onRegistered.listen((installationId) {
+    debugPrint('Firebase Installation ID: $installationId');
+  });
+
+  await messaging.register();
+}
+```
+
+**Firebase Installation ID (FID)** omogućuje identifikaciju instalacije aplikacije i slanje testnih poruka određenom uređaju.
+
+### 11.4. Prilagodba korisničkog sučelja
+
+Korisničko sučelje proširuje se prikazom datuma i vremena posljednje primljene poruke te gumbom **Provjeri poruke**.
+
+Pritiskom na gumb dohvaćaju se lokalno spremljeni podaci i prikazuju na zaslonu aplikacije.
+
+### 11.5. Slanje testne push notifikacije
+
+Postupak slanja testne notifikacije:
+
+1. Otvoriti **Firebase Console** i odabrati kreirani projekt.
+2. Otvoriti odjeljak **Messaging**.
+3. Odabrati **Firebase Notification messages**.
+4. Unijeti naslov i sadržaj notifikacije.
+5. Odabrati **Send test message**.
+6. Unijeti Firebase Installation ID testnog uređaja.
+7. Prebaciti aplikaciju u pozadinu.
+8. Pritisnuti **Test**.
+
+Nakon slanja poruke na uređaju se prikazuje sistemska obavijest. Otvaranjem aplikacije i pritiskom na gumb **Provjeri poruke** moguće je provjeriti spremljeno vrijeme primitka poruke.
+
+Na ovaj način demonstrira se primanje Firebase push notifikacija i obrada poruka u pozadini. Dostava i pozadinska obrada ovise o stanju aplikacije, vrsti poruke i ograničenjima operacijskog sustava.
+
 ## Literatura
 
 - [Službena Flutter dokumentacija](https://docs.flutter.dev/)
